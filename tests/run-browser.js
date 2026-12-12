@@ -83,8 +83,8 @@ async function obsSync(browser, base) {
   report(true, 'a PSD opened in the editor appears in OBS');
   const [e1, o1] = await Promise.all([state(editor), state(obs)]);
   report(e1.modelId === o1.modelId, 'OBS and editor share the same model id');
-  await editor.waitForFunction(() => /表示中 1/.test(document.getElementById('obsChip').textContent), null, { timeout: 15000 }).catch(() => {});
-  report(/表示中/.test(await editor.textContent('#obsChip')), 'editor shows that OBS is watching');
+  await editor.waitForFunction(() => /Viewers: 1/.test(document.getElementById('obsChip').textContent), null, { timeout: 15000 }).catch(() => {});
+  report(/Viewers:/.test(await editor.textContent('#obsChip')), 'editor shows that OBS is watching');
 
   await editor.keyboard.press('2');
   await obs.waitForFunction(() => window.Anime25D.state().activePreset === 'smile', null, { timeout: 5000 }).then(() => report(true, 'expression hotkey reaches OBS'), () => report(false, 'expression hotkey reaches OBS'));

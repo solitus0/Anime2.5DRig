@@ -2,7 +2,7 @@
   "name": "anime25drig",
   "version": "2.0.0",
   "private": true,
-  "description": "パーツ分けPSDをドロップするだけで動く2.5Dアバターツール",
+  "description": "Automatically rig and animate 2.5D avatars from layered PSD files",
   "license": "MIT",
   "scripts": {
     "start": "python obs_server.py --port 8000",

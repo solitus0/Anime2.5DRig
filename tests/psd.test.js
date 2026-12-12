@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),ag=require('../lib/ag-psd.min.js'),R=require('../lib/rigger.js'),GP=require('../lib/genericparts.js');
 ag.initializeCanvas(undefined,(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}));
 const messages=[];
-const scope={agPsd:ag,Rigger:R,RigRuntime:require('../lib/runtime.js'),Uint8Array,Uint8ClampedArray,ArrayBuffer,Set,importScripts(){},postMessage(msg){messages.push(msg);}};
+const scope={agPsd:ag,Rigger:R,RigRuntime:require('../lib/runtime.js'),Uint8Array,Uint8ClampedArray,ArrayBuffer,Set,onmessage:null,importScripts(){},postMessage(msg){messages.push(msg);}};
 vm.createContext(scope);vm.runInContext(fs.readFileSync(path.join(root,'lib/psd-worker.js'),'utf8'),scope);
 for(const file of ['sample.psd','sample2.psd']){
   const bytes=fs.readFileSync(path.join(root,file));messages.length=0;

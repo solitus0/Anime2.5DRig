@@ -48,13 +48,13 @@ document.getElementById('run').addEventListener('click',async()=>{
     // ---- devices: late permissions are released, OFF frees everything ----
     click('tgMic');click('tgMic');const lateMic=stream();h.pending.shift().resolve(lateMic.media);await settle();
     assert(lateMic.track.readyState==='ended','microphone permission arriving after OFF releases its track');
-    click('tgMic');const mic=stream();h.pending.shift().resolve(mic.media);await wait(()=>d.getElementById('tgMic').textContent==='マイク使用中','mic starts');click('tgMic');await settle();
+    click('tgMic');const mic=stream();h.pending.shift().resolve(mic.media);await wait(()=>d.getElementById('tgMic').textContent==='Microphone Active','mic starts');click('tgMic');await settle();
     assert(mic.track.readyState==='ended'&&h.closedAudio===1,'microphone OFF closes stream and audio context');
     click('tgCam');click('tgCam');const lateCam=stream();h.pending.shift().resolve(lateCam.media);await settle();
     assert(lateCam.track.readyState==='ended','camera permission arriving after OFF releases its track');
     h.holdVideo=true;click('tgCam');const waitingCam=stream();h.pending.shift().resolve(waitingCam.media);await wait(()=>h.releaseVideo,'video initialization');click('tgCam');h.releaseVideo();await settle();h.holdVideo=false;
     assert(waitingCam.track.readyState==='ended','camera OFF during video initialization cancels the stream');
-    click('tgCam');const cam=stream();h.pending.shift().resolve(cam.media);await wait(()=>d.getElementById('tgCam').textContent==='カメラ追従中','cam starts');
+    click('tgCam');const cam=stream();h.pending.shift().resolve(cam.media);await wait(()=>d.getElementById('tgCam').textContent==='Camera Tracking Active','cam starts');
     assert(!d.getElementById('btnCalibrate').disabled,'calibration is available while tracking');
     click('tgCam');await settle();
     assert(cam.track.readyState==='ended'&&h.closedFace===1&&d.getElementById('btnCalibrate').disabled,'camera OFF closes stream and face model');
@@ -67,7 +67,7 @@ document.getElementById('run').addEventListener('click',async()=>{
     select(d.getElementById('fileInput'),file);
     await wait(()=>d.getElementById('drop').classList.contains('hidden'),'worker import');
     assert(!d.querySelector('#layers [onerror]')&&d.querySelector('#layers').textContent.includes('<img'),'layer names are displayed as text');
-    assert(d.querySelector('#layers').textContent.includes('顔')&&[...d.querySelectorAll('.layer-role')].some(r=>r.textContent.startsWith('顔')),'Japanese layer name resolves to the face role');
+    assert(d.querySelector('#layers').textContent.includes('顔')&&[...d.querySelectorAll('.layer-role')].some(r=>r.textContent.startsWith('Face')),'Japanese layer name resolves to the face role');
     assert(d.querySelectorAll('#diagnostics li').length>=8&&d.querySelector('#diagnostics li.ok'),'model diagnostics are listed');
     assert(d.querySelectorAll('.layer-thumb[src^="data:image/png"]').length>=5,'layer thumbnails are generated');
 
@@ -84,9 +84,9 @@ document.getElementById('run').addEventListener('click',async()=>{
     setValue('pAngleX',-0.8);click('btnResetLayers');click('btnRestoreSettings');
     assert(d.getElementById('pAngleX').value==='0.42'&&!d.querySelector('.layer-card input[type=checkbox]').checked&&d.querySelector('.layer-card input[type=number]').value==='0.65','settings restore parameters and layer properties');
     click('btnExportSettings');const json=h.blobs.at(-1);assert(json.type==='application/json'&&JSON.parse(await json.text()).version===2,'settings JSON export (version 2)');
-    select(d.getElementById('settingsInput'),new w.File([await json.text()],'settings.json'));await wait(()=>d.getElementById('appStatus').textContent.includes('設定を読み込みました'),'settings import');
+    select(d.getElementById('settingsInput'),new w.File([await json.text()],'settings.json'));await wait(()=>d.getElementById('appStatus').textContent.includes('Imported settings'),'settings import');
     d.getElementById('appStatus').textContent='';
-    select(d.getElementById('fileInput'),new w.File([await json.text()],'dropped.rig.json'));await wait(()=>d.getElementById('appStatus').textContent.includes('設定を読み込みました'),'JSON through the PSD picker');
+    select(d.getElementById('fileInput'),new w.File([await json.text()],'dropped.rig.json'));await wait(()=>d.getElementById('appStatus').textContent.includes('Imported settings'),'JSON through the PSD picker');
     assert(true,'a settings JSON can be opened like a PSD');
 
     // ---- undo / redo ----
@@ -118,16 +118,16 @@ document.getElementById('run').addEventListener('click',async()=>{
     click('btnResetAnchors');
 
     // ---- search filters individual rows ----
-    const search=d.getElementById('controlSearch');search.value='眉';search.dispatchEvent(new w.Event('input'));
+    const search=d.getElementById('controlSearch');search.value='Eyebrow';search.dispatchEvent(new w.Event('input'));
     const shown=[...d.querySelectorAll('#panel .row')].filter(r=>r.offsetParent!==null);
-    assert(shown.length>=4&&shown.every(r=>r.textContent.includes('眉')||r.closest('.sec').querySelector('h2').textContent.includes('眉')),'search shows only matching rows');
+    assert(shown.length>=4&&shown.every(r=>r.textContent.includes('Eyebrow')||r.closest('.sec').querySelector('h2').textContent.includes('Eyebrow')),'search shows only matching rows');
     search.value='';search.dispatchEvent(new w.Event('input'));
 
     // ---- preview zoom ----
     const stageEl=d.getElementById('stage'),rect=stageEl.getBoundingClientRect();
     stageEl.dispatchEvent(new w.WheelEvent('wheel',{deltaY:-400,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2,bubbles:true,cancelable:true}));
     assert(S().view.z>1.5&&/%$/.test(d.getElementById('btnZoom').textContent),'wheel zooms the preview');
-    key('f');assert(S().view.z===1&&d.getElementById('btnZoom').textContent==='全体','F fits the preview again');
+    key('f');assert(S().view.z===1&&d.getElementById('btnZoom').textContent==='Fit','F fits the preview again');
 
     // ---- rendering: PNG, iris clipping ----
     click('btnResetLayers');click('btnReset');
@@ -145,7 +145,7 @@ document.getElementById('run').addEventListener('click',async()=>{
     d.getElementById('prefExportBg').value='transparent';d.getElementById('prefExportBg').dispatchEvent(new w.Event('change'));
     // Move both nearly-transparent eye whites after the irises. Their geometry
     // must still clip the irises, even though they have not been painted yet.
-    const findCard=name=>[...d.querySelectorAll('.layer-card')].find(c=>c.querySelector('.layer-name').textContent===name&&c.querySelector('.layer-role').textContent.includes(name.endsWith('_2')?'右':'左'));
+    const findCard=name=>[...d.querySelectorAll('.layer-card')].find(c=>c.querySelector('.layer-name').textContent===name&&c.querySelector('.layer-role').textContent.includes(name.endsWith('_2')?'Right':'Left'));
     for(const name of ['eyewhite','eyewhite_2']){
       let card=findCard(name);while(card!==d.getElementById('layers').lastElementChild){card.querySelectorAll('.ord')[1].click();card=findCard(name);}
       const o=card.querySelector('input[type=number]');o.value='0.05';o.dispatchEvent(new w.Event('input'));
@@ -163,7 +163,7 @@ document.getElementById('run').addEventListener('click',async()=>{
       click('btnPause');
       const n=h.blobs.length;click('btnRecord');
       await wait(()=>S().recording,'recording starts');
-      assert(!d.getElementById('recBadge').hidden&&d.getElementById('btnRecord').textContent==='録画を停止','recording UI is shown');
+      assert(!d.getElementById('recBadge').hidden&&d.getElementById('btnRecord').textContent==='Stop Recording','recording UI is shown');
       await wait(()=>h.blobs.length>n,'video export',12000);
       const video=h.blobs.at(-1);
       assert(/^video\//.test(video.type)&&video.size>1000,'video file is produced ('+video.type+', '+video.size+' bytes)');
@@ -180,13 +180,13 @@ document.getElementById('run').addEventListener('click',async()=>{
     await wait(()=>d.getElementById('appStatus').classList.contains('error'),'invalid PSD error');
     assert(d.getElementById('modelName').textContent==='test.psd'&&d.getElementById('drop').classList.contains('hidden'),'invalid PSD preserves the current model');
     select(d.getElementById('fileInput'),file);click('btnCancelLoad');await settle();
-    assert(d.getElementById('appStatus').textContent.includes('中止')&&d.getElementById('drop').classList.contains('hidden'),'cancel preserves the current model');
+    assert(d.getElementById('appStatus').textContent.includes('canceled')&&d.getElementById('drop').classList.contains('hidden'),'cancel preserves the current model');
     const gl=d.getElementById('cv').getContext('webgl');assert(gl.getError()===gl.NO_ERROR,'rendering has no WebGL errors');
     click('tgBlink');click('tgRand');   // keep the eyes open and still for the pixel checks below
     const contextExtension=gl.getExtension('WEBGL_lose_context');
     if(contextExtension){
-      contextExtension.loseContext();await wait(()=>d.getElementById('appStatus').textContent.includes('復旧を待って'),'context loss');
-      contextExtension.restoreContext();await wait(()=>d.getElementById('appStatus').textContent==='描画を復旧しました','context restoration');
+      contextExtension.loseContext();await wait(()=>d.getElementById('appStatus').textContent.includes('Waiting for recovery'),'context loss');
+      contextExtension.restoreContext();await wait(()=>d.getElementById('appStatus').textContent==='Rendering restored','context restoration');
       await settle(100);
       assert(!d.getElementById('btnPng').disabled&&gl.getError()===gl.NO_ERROR,'WebGL context restoration rebuilds a usable model');
       const restored=count((await pixels()).data);
